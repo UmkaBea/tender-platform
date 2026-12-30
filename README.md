@@ -9,7 +9,7 @@
 Нужен только [Node.js](https://nodejs.org) версии 22.13 или новее. Базу данных ставить не надо, она встроена в Node.js.
 
 ```bash
-git clone АДРЕС_РЕПОЗИТОРИЯ tender-platform
+git clone https://github.com/UmkaBea/tender-platform.git
 cd tender-platform
 npm ci
 npm run build
