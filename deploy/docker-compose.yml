@@ -1,6 +1,17 @@
-# Код только для чтения, база в ./data. Наружу порт не открыт, HTTPS даёт веб-прокси сервера.
+# Наружу смотрит только Caddy. Площадка в закрытой сети: без интернета и без доступа к другим контейнерам.
+x-safe: &safe
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 100
+  logging:
+    driver: json-file
+    options: { max-size: 5m, max-file: "3" }
+
 services:
   tender:
+    <<: *safe
     image: node:22-slim
     working_dir: /app
     command: node server.js
@@ -14,7 +25,33 @@ services:
     volumes:
       - ./app:/app:ro
       - ./data:/data
-    ports:
-      - "127.0.0.1:3100:3000"
+    tmpfs: [/tmp:size=16m]
+    networks: [inner]
     mem_limit: 300m
-    restart: unless-stopped
+    memswap_limit: 300m
+    cpus: 0.6
+
+  caddy:
+    <<: *safe
+    image: caddy:2-alpine
+    cap_add: [NET_BIND_SERVICE]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [inner, outer]
+    ports: ["80:80", "443:443"]
+    mem_limit: 100m
+    memswap_limit: 100m
+    cpus: 0.4
+
+networks:
+  inner:
+    internal: true
+    driver_opts: { com.docker.network.bridge.name: br-tender-in }
+  outer:
+    driver_opts: { com.docker.network.bridge.name: br-tender-out }
+
+volumes:
+  caddy_data:
+  caddy_config:

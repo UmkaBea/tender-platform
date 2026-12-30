@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Shell } from "@/components/shell";
 import { getDb } from "@/lib/db";
 import { bidsText, dateTime, daysLeft, leftText, money } from "@/lib/format";

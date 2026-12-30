@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS journal (
 export function openDb(path: string): DB {
   const db = new DatabaseSync(path);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  // Предел размера базы 200 МБ, чтобы её нельзя было раздуть на весь диск сервера.
+  db.exec("PRAGMA max_page_count = 51200;");
   db.exec(SCHEMA);
   return db;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { saveAction } from "@/app/actions";
 import { Shell } from "@/components/shell";
 import { getDb } from "@/lib/db";

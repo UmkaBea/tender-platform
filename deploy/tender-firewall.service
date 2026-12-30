@@ -1,0 +1,13 @@
+[Unit]
+Description=Ограничения сети для тендерной площадки
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /opt/tender-platform/firewall.sh
+
+[Install]
+WantedBy=multi-user.target docker.service

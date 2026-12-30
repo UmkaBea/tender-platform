@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { login, logout } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { NotFoundError, RuleError } from "@/lib/errors";
+import { changes, clientIp, loginAttempts, loginFailures } from "@/lib/limits";
 import { currentUser, endSession, sessionToken, startSession } from "@/lib/session";
 import { saveCertificate } from "@/lib/suppliers";
 import * as tenders from "@/lib/tenders";
@@ -21,6 +23,9 @@ const text = (form: FormData, name: string) => {
 async function run(work: (user: User) => void): Promise<FormState> {
   const user = await currentUser();
   if (!user) redirect("/login");
+  const ip = clientIp(await headers());
+  if (changes.wait(ip, Date.now())) return { error: "Слишком много действий подряд. Повторите через минуту" };
+  changes.add(ip, Date.now());
   try {
     work(user);
   } catch (error) {
@@ -33,8 +38,16 @@ async function run(work: (user: User) => void): Promise<FormState> {
 }
 
 export async function loginAction(_: FormState, form: FormData): Promise<FormState> {
-  const token = login(getDb(), text(form, "login"), text(form, "password"), Date.now());
-  if (!token) return { error: "Неверный логин или пароль" };
+  const ip = clientIp(await headers());
+  const now = Date.now();
+  const wait = Math.max(loginFailures.wait(ip, now), loginAttempts.wait(ip, now));
+  if (wait) return { error: `Слишком много попыток входа. Повторите через ${Math.ceil(wait / 60_000)} мин` };
+  loginAttempts.add(ip, now);
+  const token = login(getDb(), text(form, "login").slice(0, 100), text(form, "password").slice(0, 200), now);
+  if (!token) {
+    loginFailures.add(ip, now);
+    return { error: "Неверный логин или пароль" };
+  }
   await startSession(token);
   redirect("/");
 }

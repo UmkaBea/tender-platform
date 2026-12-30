@@ -1,0 +1,26 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+		max_header_size 16KB
+		timeouts {
+			read_header 5s
+			read_body 30s
+			write 60s
+			idle 60s
+		}
+	}
+}
+
+tender.outbid.kz {
+	encode gzip
+	request_body {
+		max_size 6MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+		-Server
+	}
+	reverse_proxy tender:3000
+}
