@@ -27,10 +27,10 @@ test("от объявления тендера до протокола", async (
   await buyer.getByLabel("Название").fill("Перчатки рабочие");
   await buyer.getByLabel("Количество").fill("500 пар");
   await buyer.getByLabel("Бюджет, ₸").fill("1 000 000");
-  await buyer.getByLabel("Куда везти").fill("Алматы, склад");
+  await buyer.getByLabel("Место поставки").fill("Алматы, склад");
   await buyer.getByLabel("Цена, %").fill("60");
   await buyer.getByRole("button", { name: "Объявить тендер" }).click();
-  await expect(buyer.getByText("должны дать 100, сейчас 90")).toBeVisible();
+  await expect(buyer.getByText("сейчас 90%")).toBeVisible();
   await expect(buyer.getByLabel("Название")).toHaveValue("Перчатки рабочие");
   await buyer.getByLabel("Цена, %").fill("70");
   await buyer.getByRole("button", { name: "Объявить тендер" }).click();
@@ -42,12 +42,12 @@ test("от объявления тендера до протокола", async (
   await first.getByRole("button", { name: "Найти" }).click();
   await first.getByRole("link", { name: "Подробнее: Перчатки рабочие" }).click();
   await first.getByRole("button", { name: "Задать вопрос" }).click();
-  await first.getByLabel(/Вопрос увидят все/).fill("Какой размер?");
+  await first.getByLabel(/не показывается/).fill("Какой размер?");
   await first.getByRole("button", { name: "Отправить вопрос" }).click();
   await expect(first.getByText("Ответа пока нет")).toBeVisible();
   await buyer.reload();
   await buyer.getByRole("button", { name: "Ответить" }).click();
-  await buyer.getByLabel(/Ответ увидят все/).fill("Девятый");
+  await buyer.getByLabel(/виден всем поставщикам/).fill("Девятый");
   await buyer.getByRole("button", { name: "Отправить ответ" }).click();
   await expect(buyer.getByText("Девятый")).toBeVisible();
 
@@ -88,12 +88,12 @@ test("от объявления тендера до протокола", async (
   // Закупщик выбирает не лучший балл: нужна причина, потом подтверждение.
   await buyer.goto("/tenders");
   await buyer.getByRole("link", { name: "Сравнить: Перчатки рабочие" }).click();
-  await buyer.getByRole("button", { name: "Самая низкая цена" }).click();
+  await buyer.getByRole("button", { name: "Минимальная цена" }).click();
   await expect(buyer.getByRole("heading", { name: "СтепьЛес" })).toBeVisible();
   await buyer.getByRole("button", { name: "Выбрать победителя" }).click();
   await buyer.getByRole("button", { name: "Подтвердить выбор" }).click();
-  await expect(buyer.getByText("Напишите причину")).toBeVisible();
-  await buyer.getByLabel("Почему не лучший балл").fill("Важнее цена");
+  await expect(buyer.getByText("Укажите обоснование")).toBeVisible();
+  await buyer.getByLabel("Обоснование выбора").fill("Важнее цена");
   await buyer.getByRole("button", { name: "Подтвердить выбор" }).click();
   await buyer.waitForURL(/protocol$/);
   await expect(buyer.getByText("Важнее цена")).toBeVisible();
@@ -103,7 +103,7 @@ test("от объявления тендера до протокола", async (
   await second.goto("/bids");
   await expect(second.getByRole("row", { name: /Перчатки/ })).toContainText("Вы победили");
   await first.goto(`/market/${id}`);
-  await expect(first.getByText("Выбрали другого поставщика")).toBeVisible();
+  await expect(first.getByText("Выбран другой поставщик")).toBeVisible();
   expect(await first.content()).not.toContain("СтепьЛес");
 });
 
@@ -117,13 +117,13 @@ test("черновик, отмена, справка, закладка", async (
   await buyer.goto("/tenders?q=скотч");
   await buyer.getByRole("link", { name: "Скотч упаковочный" }).click();
   await buyer.getByRole("button", { name: "Отменить тендер" }).click();
-  await buyer.getByLabel("Почему отменяете").fill("Закупка не нужна");
+  await buyer.getByLabel("Причина отмены").fill("Закупка не нужна");
   await buyer.getByRole("button", { name: "Отменить тендер" }).click();
   await expect(buyer.getByRole("heading", { name: "Тендер отменён" })).toBeVisible();
 
   const supplier = await signIn(browser, "taraservis");
-  await supplier.getByRole("button", { name: "Сохранить: Стрейч" }).click();
-  await expect(supplier.getByRole("button", { name: "Сохранить: Стрейч" })).toHaveAttribute("aria-pressed", "true");
+  await supplier.getByRole("button", { name: "В избранное: Стрейч" }).click();
+  await expect(supplier.getByRole("button", { name: "В избранное: Стрейч" })).toHaveAttribute("aria-pressed", "true");
   await supplier.goto("/company");
   await supplier.locator("input[type=file]").setInputFiles({ name: "справка.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") });
   await supplier.getByRole("button", { name: "Загрузить справку" }).click();

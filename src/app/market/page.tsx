@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <Shell user={user} path="/market">
       <section className="hero">
-        <h1>Найдите тендер для своей компании</h1>
+        <h1>Поиск тендеров</h1>
         <form className="search" role="search">
           {cat && <input type="hidden" name="cat" value={cat} />}
           {bySum && <input type="hidden" name="sort" value="sum" />}
@@ -38,13 +38,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         </form>
       </section>
       <nav className="row" aria-label="Категория">
-        {[["", "Все тендеры"], ...CATEGORIES.map((c) => [c, c]), ["saved", "Сохранённые"]].map(([value, name]) => (
+        {[["", "Все тендеры"], ...CATEGORIES.map((c) => [c, c]), ["saved", "Избранное"]].map(([value, name]) => (
           <Link className="pill" key={value} href={href({ cat: value })} aria-current={value === cat ? "true" : undefined}>{name}</Link>
         ))}
       </nav>
       <div className="between">
         <h2 style={{ fontSize: 25 }}>Открытые тендеры</h2>
-        <Link className="link more" href={href({ sort: bySum ? "" : "sum" })}>Сортировка: {bySum ? "сначала крупные" : "сначала срочные"}</Link>
+        <Link className="link more" href={href({ sort: bySum ? "" : "sum" })}>Сортировка {bySum ? "по сумме" : "по сроку подачи"}</Link>
       </div>
       {rows.length ? (
         <div className="cards">
@@ -53,7 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
               <div className="between">
                 <span className="tag">{t.category}</span>
                 <form action={saveAction.bind(null, t.id)}>
-                  <button className="mark" aria-pressed={t.saved} aria-label={`Сохранить: ${t.title}`}><svg width="24" height="24" aria-hidden="true"><path d="M6 3h12v18l-6-4.500L6 21z" /></svg></button>
+                  <button className="mark" aria-pressed={t.saved} aria-label={`В избранное: ${t.title}`}><svg width="24" height="24" aria-hidden="true"><path d="M6 3h12v18l-6-4.500L6 21z" /></svg></button>
                 </form>
               </div>
               <h3 style={{ marginTop: 8 }}>{t.title}</h3>
@@ -68,7 +68,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         </div>
       ) : (
         <div className="card between">
-          <strong>{cat === "saved" && !q ? "Сохранённых тендеров пока нет" : "Ничего не нашлось"}</strong>
+          <strong>{cat === "saved" && !q ? "В избранном пусто" : "Ничего не найдено"}</strong>
           <Link className="btn" href="/market">Показать все</Link>
         </div>
       )}

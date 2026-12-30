@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <Shell user={user} path="/tenders">
       <section className="hero"><Link className="back" href="/tenders">Все тендеры</Link><h1>Черновик</h1></section>
       {t.ownerId === user.id ? <TenderForm action={saveTenderAction.bind(null, id)} initial={initial} /> : (
-        <section className="card stack"><h2>{t.title}</h2><p>Черновик меняет только ответственный: {t.ownerName}</p></section>
+        <section className="card stack"><h2>{t.title}</h2><p>Изменить черновик может только ответственный: {t.ownerName}</p></section>
       )}
     </Shell>
   );

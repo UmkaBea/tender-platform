@@ -35,9 +35,9 @@ function fileType(data: Uint8Array): string | null {
 export function saveCertificate(db: DB, user: User, name: string, data: Uint8Array, now: number) {
   if (user.supplierId === null) throw new NotFoundError();
   if (!data.length) throw new RuleError("Выберите файл справки");
-  if (data.length > 5 * 1024 * 1024) throw new RuleError("Файл больше 5 МБ, выберите файл поменьше");
+  if (data.length > 5 * 1024 * 1024) throw new RuleError("Файл должен быть не больше 5 МБ");
   const type = fileType(data);
-  if (!type) throw new RuleError("Подходят только PDF, JPG и PNG");
+  if (!type) throw new RuleError("Допустимые форматы: PDF, JPG, PNG");
   db.prepare("UPDATE suppliers SET certificate = ?, certificate_name = ?, certificate_type = ?, certificate_at = ? WHERE id = ?").run(
     data,
     name.slice(0, 200),

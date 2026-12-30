@@ -45,10 +45,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 </tbody>
               </table>
             </div>
-          ) : <p className="card">{bids ? "Предложений не было" : `Цены предложений откроются ${dateTime(tender.deadline, now)}`}</p>}
+          ) : <p className="card">{bids ? "Предложений не поступило" : `Цены будут доступны после ${dateTime(tender.deadline, now)}`}</p>}
           <Conditions tender={tender} />
           <section className="card">
-            <h2>Ход тендера</h2>
+            <h2>История</h2>
             <ol className="list">
               {events.map((e) => <li key={e.id}><time>{dateTime(e.at, now)}</time><strong style={{ fontWeight: 500 }}>{e.who ? `${e.who}: ${e.text[0].toLowerCase()}${e.text.slice(1)}` : e.text}</strong></li>)}
             </ol>
@@ -58,12 +58,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           {winner ? (
             <>
               <div><p className="muted">Победитель</p><p className="big">{winner.supplier}</p></div>
-              <dl className="sum"><dt>Сумма</dt><dd>{money(winner.amount)}</dd><dt>Ниже бюджета</dt><dd>{money(tender.budget - winner.amount)}</dd><dt>Выбран</dt><dd>{dateTime(tender.decidedAt!, now)}</dd></dl>
-              <div><p className="muted">Причина</p><p className="pre">{tender.reason}</p></div>
+              <dl className="sum"><dt>Сумма</dt><dd>{money(winner.amount)}</dd><dt>Экономия</dt><dd>{money(tender.budget - winner.amount)}</dd><dt>Выбран</dt><dd>{dateTime(tender.decidedAt!, now)}</dd></dl>
+              <div><p className="muted">Обоснование</p><p className="pre">{tender.reason}</p></div>
             </>
           ) : outcome === "cancelled" ? (
             <><h2>Тендер отменён</h2><div><p className="muted">Причина</p><p className="pre">{tender.reason}</p></div></>
-          ) : <><h2>Тендер не состоялся</h2><p>До конца приёма не поступило ни одного предложения.</p></>}
+          ) : <><h2>Тендер не состоялся</h2><p>Предложений не поступило.</p></>}
           <PrintButton />
         </aside>
       </div>

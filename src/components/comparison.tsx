@@ -29,8 +29,8 @@ export function Comparison({ action, bids, weights, budget, responsible }: Props
   };
   const quick: [string, ScoredBid][] = [
     ["Лучший балл", bids[0]],
-    ["Самая низкая цена", bids.reduce((a, b) => (b.amount < a.amount ? b : a))],
-    ["Самая быстрая поставка", bids.reduce((a, b) => (b.days < a.days ? b : a))],
+    ["Минимальная цена", bids.reduce((a, b) => (b.amount < a.amount ? b : a))],
+    ["Минимальный срок", bids.reduce((a, b) => (b.days < a.days ? b : a))],
   ];
 
   return (
@@ -68,23 +68,23 @@ export function Comparison({ action, bids, weights, budget, responsible }: Props
           <form className="stack" onSubmit={onSubmit}>
             <input type="hidden" name="bid" value={selected} />
             <h2>{bid.supplier}</h2>
-            <dl className="sum"><dt>Сумма</dt><dd>{money(bid.amount)}</dd><dt>Ниже бюджета</dt><dd>{money(budget - bid.amount)}</dd></dl>
-            {!bid.hasCertificate && <p className="warn">Нет справки о налоговом долге</p>}
+            <dl className="sum"><dt>Сумма</dt><dd>{money(bid.amount)}</dd><dt>Экономия</dt><dd>{money(budget - bid.amount)}</dd></dl>
+            {!bid.hasCertificate && <p className="warn">Нет справки о налоговой задолженности</p>}
             {responsible ? (
               <p>Победителя выбирает {responsible}</p>
             ) : (
               <>
                 {!best && (
-                  <label className="field">Почему не лучший балл
+                  <label className="field">Обоснование выбора
                     <textarea name="reason" rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
                   </label>
                 )}
                 <FormError state={state} />
                 {confirming ? (
                   <>
-                    <p>Изменить решение потом нельзя.</p>
+                    <p>После подтверждения изменить выбор нельзя.</p>
                     <button className="btn main" disabled={pending} autoFocus>Подтвердить выбор</button>
-                    <button className="btn" type="button" onClick={() => setConfirming(false)}>Вернуться</button>
+                    <button className="btn" type="button" onClick={() => setConfirming(false)}>Отмена</button>
                   </>
                 ) : (
                   <button className="btn main" type="button" onClick={() => setConfirming(true)}>Выбрать победителя</button>

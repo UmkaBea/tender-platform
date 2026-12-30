@@ -67,7 +67,7 @@ function supplierIdOf(user: User): number {
 }
 function ownerOnly(t: Tender, user: User) {
   buyerOnly(user);
-  if (t.ownerId !== user.id) throw new RuleError(`Это может сделать только ответственный: ${t.ownerName}`);
+  if (t.ownerId !== user.id) throw new RuleError(`Доступно только ответственному: ${t.ownerName}`);
 }
 
 /* Закупщик */
@@ -87,19 +87,20 @@ function readInput(input: TenderInput, publish: boolean, now: number) {
   const weights = [input.price, input.days, input.defer].map(parseWhole);
   const total = weights.reduce<number>((sum, w) => sum + (w ?? 0), 0);
 
-  if (!title) throw new RuleError("Напишите название тендера");
-  if (title.length > 120) throw new RuleError("Название длиннее 120 знаков, сократите его");
-  if (quantity.length > 80 || place.length > 120) throw new RuleError("Сократите количество до 80 знаков, место до 120");
-  if (input.description.length > 3000) throw new RuleError("Описание длиннее 3 000 знаков, сократите его");
+  if (!title) throw new RuleError("Укажите название тендера");
+  if (title.length > 120) throw new RuleError("Название: не более 120 символов");
+  if (quantity.length > 80 || place.length > 120) throw new RuleError("Количество: не более 80 символов, место поставки: не более 120");
+  if (input.description.length > 3000) throw new RuleError("Описание: не более 3 000 символов");
   if (!(CATEGORIES as readonly string[]).includes(input.category)) throw new RuleError("Выберите категорию");
   if (input.budget.trim() && !budget) throw new RuleError("Укажите бюджет цифрами, например 11 300 000");
-  if (weights.some((w) => w === null)) throw new RuleError("Укажите проценты оценки целыми числами");
+  if (weights.some((w) => w === null)) throw new RuleError("Критерии оценки: укажите целые числа");
   if (publish) {
     if (!quantity) throw new RuleError("Укажите количество");
     if (!budget) throw new RuleError("Укажите бюджет цифрами, например 11 300 000");
-    if (!place) throw new RuleError("Укажите, куда везти");
-    if (!deadline || deadline <= now) throw new RuleError("Срок приёма должен быть позже текущего времени");
-    if (total !== 100) throw new RuleError(`Проценты оценки должны дать 100, сейчас ${total}`);
+    if (!place) throw new RuleError("Укажите место поставки");
+    if (!deadline) throw new RuleError("Укажите дату и время окончания приёма");
+    if (deadline <= now) throw new RuleError("Дата окончания приёма уже прошла");
+    if (total !== 100) throw new RuleError(`Сумма критериев должна быть 100%, сейчас ${total}%`);
   }
   return [title, input.category, quantity, place, input.description.trim(), budget ?? 0, deadline ?? 0, ...(weights as number[])];
 }
@@ -166,13 +167,13 @@ export function buyerTender(db: DB, user: User, id: number, now: number) {
 export function answerQuestion(db: DB, user: User, questionId: number, answer: string, now: number): number {
   buyerOnly(user);
   const text = answer.trim();
-  if (!text) throw new RuleError("Напишите ответ");
-  if (text.length > 1000) throw new RuleError("Ответ длиннее 1 000 знаков, сократите его");
+  if (!text) throw new RuleError("Введите ответ");
+  if (text.length > 1000) throw new RuleError("Ответ: не более 1 000 символов");
   return transaction(db, () => {
     const question = db.prepare("SELECT tender_id, answer FROM questions WHERE id = ?").get(questionId);
     if (!question) throw new NotFoundError();
     const tender = find(db, question.tender_id as number);
-    if (stageOf(tender, now) !== "open") throw new RuleError("Приём закрыт, отвечать на вопросы уже нельзя");
+    if (stageOf(tender, now) !== "open") throw new RuleError("Приём закрыт, ответить нельзя");
     if (question.answer !== null) throw new RuleError("На этот вопрос уже ответили");
     db.prepare("UPDATE questions SET answer = ? WHERE id = ?").run(text, questionId);
     log(db, tender.id, user, "Дан ответ на вопрос", now);
@@ -185,15 +186,15 @@ export function chooseWinner(db: DB, user: User, tenderId: number, bidId: number
     const tender = find(db, tenderId);
     ownerOnly(tender, user);
     const stage = stageOf(tender, now);
-    if (stage === "open") throw new RuleError("Приём ещё идёт, победителя выбирать рано");
-    if (stage !== "choice") throw new RuleError("Тендер уже завершён, решение не изменить");
+    if (stage === "open") throw new RuleError("Выбрать победителя можно после окончания приёма");
+    if (stage !== "choice") throw new RuleError("Тендер уже завершён");
     const bids = comparison(db, tender);
     const winner = bids.find((b) => b.id === bidId);
     if (!winner) throw new NotFoundError();
     const best = sameScore(winner.points.total, bids[0].points.total);
     const text = reason.trim();
-    if (!best && !text) throw new RuleError("Напишите причину, она попадёт в протокол");
-    if (text.length > 1000) throw new RuleError("Причина длиннее 1 000 знаков, сократите её");
+    if (!best && !text) throw new RuleError("Укажите обоснование выбора");
+    if (text.length > 1000) throw new RuleError("Не более 1 000 символов");
     db.prepare("UPDATE tenders SET status = 'finished', winner_bid_id = ?, reason = ?, decided_at = ? WHERE id = ?").run(
       bidId,
       best ? "Лучший балл" : text,
@@ -206,13 +207,13 @@ export function chooseWinner(db: DB, user: User, tenderId: number, bidId: number
 
 export function cancelTender(db: DB, user: User, tenderId: number, reason: string, now: number) {
   const text = reason.trim();
-  if (!text) throw new RuleError("Напишите, почему отменяете тендер");
-  if (text.length > 1000) throw new RuleError("Причина длиннее 1 000 знаков, сократите её");
+  if (!text) throw new RuleError("Укажите причину отмены");
+  if (text.length > 1000) throw new RuleError("Не более 1 000 символов");
   transaction(db, () => {
     const tender = find(db, tenderId);
     ownerOnly(tender, user);
     const stage = stageOf(tender, now);
-    if (stage !== "open" && stage !== "choice") throw new RuleError("Отменить можно только тендер, который ещё идёт");
+    if (stage !== "open" && stage !== "choice") throw new RuleError("Этот тендер нельзя отменить");
     db.prepare("UPDATE tenders SET status = 'cancelled', reason = ?, decided_at = ? WHERE id = ?").run(text, now, tenderId);
     log(db, tenderId, user, "Тендер отменён", now);
   });
@@ -296,9 +297,9 @@ export function submitBid(
     const term = parseWhole(input.days);
     const defer = parseWhole(input.defer);
     if (!amount) throw new RuleError("Укажите сумму цифрами, например 2 200 000");
-    if (amount > tender.budget) throw new RuleError("Сумма выше бюджета, уменьшите её");
+    if (amount > tender.budget) throw new RuleError("Сумма больше бюджета тендера");
     if (!term || term > 730) throw new RuleError("Укажите срок поставки от 1 до 730 дней");
-    if (defer === null || defer > 365) throw new RuleError("Укажите отсрочку от 0 до 365 дней, 0 если её нет");
+    if (defer === null || defer > 365) throw new RuleError("Укажите отсрочку от 0 до 365 дней");
     const exists = db.prepare("SELECT 1 FROM bids WHERE tender_id = ? AND supplier_id = ?").get(tenderId, supplierId);
     db.prepare(
       `INSERT INTO bids (tender_id, supplier_id, amount, days, defer, updated_at) VALUES (?, ?, ?, ?, ?, ?)
@@ -312,12 +313,12 @@ export function submitBid(
 export function askQuestion(db: DB, user: User, tenderId: number, question: string, now: number) {
   const supplierId = supplierIdOf(user);
   const text = question.trim();
-  if (!text) throw new RuleError("Напишите вопрос");
-  if (text.length > 1000) throw new RuleError("Вопрос длиннее 1 000 знаков, сократите его");
+  if (!text) throw new RuleError("Введите вопрос");
+  if (text.length > 1000) throw new RuleError("Вопрос: не более 1 000 символов");
   transaction(db, () => {
     const tender = find(db, tenderId);
     if (tender.status === "draft") throw new NotFoundError();
-    if (stageOf(tender, now) !== "open") throw new RuleError("Приём закрыт, вопрос задать уже нельзя");
+    if (stageOf(tender, now) !== "open") throw new RuleError("Приём закрыт, задать вопрос нельзя");
     db.prepare("INSERT INTO questions (tender_id, supplier_id, text, asked_at) VALUES (?, ?, ?, ?)").run(tenderId, supplierId, text, now);
     log(db, tenderId, user, "Задан вопрос", now);
   });

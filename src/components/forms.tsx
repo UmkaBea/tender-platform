@@ -53,7 +53,7 @@ export function CertificateForm({ action, has }: { action: Action; has: boolean 
   const { state, pending, onSubmit } = useForm(action);
   return (
     <form className="stack" onSubmit={onSubmit}>
-      <label className="field">{has ? "Новая справка, PDF, JPG или PNG" : "Файл справки, PDF, JPG или PNG"}
+      <label className="field">{has ? "Новый файл (PDF, JPG, PNG)" : "Файл (PDF, JPG, PNG)"}
         <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required />
       </label>
       <FormError state={state} />
@@ -72,4 +72,4 @@ export function RefreshAt({ ms }: { ms: number }) {
   }, [ms, router]);
   return null;
 }
-export const PrintButton = () => <button className="btn main no-print" onClick={() => window.print()}>Печать или PDF</button>;
+export const PrintButton = () => <button className="btn main no-print" onClick={() => window.print()}>Печать / PDF</button>;

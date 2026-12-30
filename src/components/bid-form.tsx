@@ -10,7 +10,7 @@ export function BidForm({ action, bid, until }: { action: (s: FormState, f: Form
   const [editing, setEditing] = useState(!bid);
   const { state, pending, onSubmit } = useForm(action);
   useEffect(() => { if (state.done) setEditing(false); }, [state.done]);
-  const note = <p className="note">Заказчик увидит условия только после {until}</p>;
+  const note = <p className="note">До {until} заказчик не видит ваше предложение</p>;
 
   if (bid && !editing) {
     return (
@@ -31,7 +31,7 @@ export function BidForm({ action, bid, until }: { action: (s: FormState, f: Form
       {note}
       <FormError state={state} />
       <button className="btn main" disabled={pending}>{bid ? "Сохранить изменения" : "Подать предложение"}</button>
-      {bid && <button className="link" type="button" onClick={() => setEditing(false)}>Не менять</button>}
+      {bid && <button className="link" type="button" onClick={() => setEditing(false)}>Отмена</button>}
     </form>
   );
 }

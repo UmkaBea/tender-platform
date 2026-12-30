@@ -86,7 +86,7 @@ describe("подача предложения", () => {
     expect(() => t.askQuestion(db, pallet, id, "?", deadline)).toThrow("Приём закрыт");
   });
   test.each([
-    [bid("2,2 млн"), "Укажите сумму цифрами"], [bid("0"), "Укажите сумму цифрами"], [bid("1 000 001"), "выше бюджета"],
+    [bid("2,2 млн"), "Укажите сумму цифрами"], [bid("0"), "Укажите сумму цифрами"], [bid("1 000 001"), "больше бюджета"],
     [bid("900 000", "0"), "срок поставки"], [bid("900 000", "5", ""), "отсрочку"], [bid("900 000", "5", "-1"), "отсрочку"],
   ])("неверные значения %j", (values, message) => {
     expect(() => t.submitBid(db, pallet, id, values, NOW)).toThrow(message);
@@ -97,8 +97,8 @@ describe("подача предложения", () => {
 
 describe("объявление", () => {
   test.each([
-    [{ title: " " }, "название"], [{ quantity: "" }, "количество"], [{ budget: "" }, "бюджет"], [{ budget: "0" }, "бюджет"], [{ place: "" }, "куда везти"],
-    [{ time: "10:00" }, "позже текущего"], [{ date: "" }, "позже текущего"], [{ price: "60" }, "сейчас 90"], [{ price: "-1" }, "целыми числами"],
+    [{ title: " " }, "название"], [{ quantity: "" }, "количество"], [{ budget: "" }, "бюджет"], [{ budget: "0" }, "бюджет"], [{ place: "" }, "место поставки"],
+    [{ time: "10:00" }, "уже прошла"], [{ date: "" }, "дату и время"], [{ price: "60" }, "сейчас 90"], [{ price: "-1" }, "целые числа"],
     [{ category: "Другое" }, "категорию"],
   ])("не объявляется: %j", (over, message) => {
     expect(() => t.saveTender(db, asel, input(over), true, NOW)).toThrow(message);
@@ -107,7 +107,7 @@ describe("объявление", () => {
     const id = t.saveTender(db, asel, input({ budget: "", quantity: "", price: "50" }), false, NOW);
     expect(() => t.supplierTender(db, pallet, id, NOW)).toThrow(NotFoundError);
     expect(() => t.submitBid(db, pallet, id, bid(), NOW)).toThrow(NotFoundError);
-    expect(() => t.saveTender(db, timur, input(), true, NOW, id)).toThrow("только ответственный: Асель Н.");
+    expect(() => t.saveTender(db, timur, input(), true, NOW, id)).toThrow("только ответственному: Асель Н.");
     t.saveTender(db, asel, input(), true, NOW, id);
     expect(() => t.saveTender(db, asel, input({ budget: "5" }), false, NOW, id)).toThrow("менять нельзя");
   });
@@ -118,25 +118,25 @@ describe("выбор победителя", () => {
   beforeEach(() => { id = idOf(db, "Паллеты"); bids = t.buyerTender(db, asel, id, NOW).bids!; });
 
   test("не лучший балл только с причиной", () => {
-    expect(() => t.chooseWinner(db, asel, id, bids[3].id, "  ", NOW)).toThrow("Напишите причину");
-    t.chooseWinner(db, asel, id, bids[3].id, "Самая низкая цена", NOW);
-    expect(t.buyerTender(db, asel, id, NOW).tender).toMatchObject({ winnerBidId: bids[3].id, reason: "Самая низкая цена" });
+    expect(() => t.chooseWinner(db, asel, id, bids[3].id, "  ", NOW)).toThrow("Укажите обоснование");
+    t.chooseWinner(db, asel, id, bids[3].id, "Минимальная цена", NOW);
+    expect(t.buyerTender(db, asel, id, NOW).tender).toMatchObject({ winnerBidId: bids[3].id, reason: "Минимальная цена" });
   });
   test("второй раз выбрать нельзя", () => {
     t.chooseWinner(db, asel, id, bids[0].id, "", NOW);
     expect(() => t.chooseWinner(db, asel, id, bids[1].id, "Другой", NOW)).toThrow("уже завершён");
-    expect(() => t.cancelTender(db, asel, id, "Передумали", NOW)).toThrow("ещё идёт");
+    expect(() => t.cancelTender(db, asel, id, "Передумали", NOW)).toThrow("нельзя отменить");
     expect(t.buyerTender(db, asel, id, NOW).tender.winnerBidId).toBe(bids[0].id);
   });
-  test("выбирает только ответственный, предложение должно быть из этого тендера", () => {
-    expect(() => t.chooseWinner(db, timur, id, bids[0].id, "", NOW)).toThrow("только ответственный");
+  test("выбирает только ответственному, предложение должно быть из этого тендера", () => {
+    expect(() => t.chooseWinner(db, timur, id, bids[0].id, "", NOW)).toThrow("только ответственному");
     const other = t.buyerTender(db, asel, idOf(db, "Охрана"), NOW).bids![0];
     expect(() => t.chooseWinner(db, asel, id, other.id, "", NOW)).toThrow(NotFoundError);
   });
   test("пока идёт приём, выбирать рано", () => {
     const open = idOf(db, "Стрейч");
     const row = db.prepare("SELECT id FROM bids WHERE tender_id = ?").get(open)!;
-    expect(() => t.chooseWinner(db, asel, open, row.id as number, "", NOW)).toThrow("рано");
+    expect(() => t.chooseWinner(db, asel, open, row.id as number, "", NOW)).toThrow("после окончания приёма");
   });
 });
 
@@ -167,7 +167,7 @@ test("закладка ставится и снимается", () => {
 
 test("справка: тип по содержимому, чужую поставщик не откроет", () => {
   const tara = user(db, "taraservis");
-  expect(() => saveCertificate(db, tara, "a.pdf", Buffer.from("<script>"), NOW)).toThrow("PDF, JPG и PNG");
+  expect(() => saveCertificate(db, tara, "a.pdf", Buffer.from("<script>"), NOW)).toThrow("PDF, JPG, PNG");
   saveCertificate(db, tara, "a.pdf", Buffer.from("%PDF-1.4"), NOW);
   expect(certificate(db, asel, tara.supplierId!).type).toBe("application/pdf");
   expect(() => certificate(db, pallet, tara.supplierId!)).toThrow(NotFoundError);

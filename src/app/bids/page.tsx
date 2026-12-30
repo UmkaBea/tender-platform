@@ -19,14 +19,14 @@ export default async function Page() {
       {rows.length ? (
         <div className="card scroll">
           <table style={{ minWidth: 860 }}>
-            <thead><tr><th scope="col">Тендер</th><th scope="col" className="n">Моя сумма</th><th scope="col" className="n">Срок</th><th scope="col" className="n">Отсрочка</th><th scope="col">Приём до</th><th scope="col">Итог</th></tr></thead>
+            <thead><tr><th scope="col">Тендер</th><th scope="col" className="n">Сумма</th><th scope="col" className="n">Срок</th><th scope="col" className="n">Отсрочка</th><th scope="col">Приём до</th><th scope="col">Итог</th></tr></thead>
             <tbody>
               {rows.map(({ tender, bid, stage, result }) => bid && (
                 <tr key={tender.id}>
                   <th scope="row"><Link href={`/market/${tender.id}`}>{tender.title}</Link></th>
                   <td className="n">{money(bid.amount)}</td><td className="n">{days(bid.days)}</td><td className="n">{days(bid.defer)}</td>
                   <td>{dateTime(tender.deadline, now)}</td>
-                  <td>{stage === "open" ? "Можно изменить" : result === "won" ? <strong className="ok">{RESULTS.won}</strong> : RESULTS[result ?? "wait"]}</td>
+                  <td>{stage === "open" ? "Идёт приём" : result === "won" ? <strong className="ok">{RESULTS.won}</strong> : RESULTS[result ?? "wait"]}</td>
                 </tr>
               ))}
             </tbody>

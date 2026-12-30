@@ -18,12 +18,12 @@ export default async function Page() {
       <div className="split">
         <section className="card">
           <h2>О компании</h2>
-          <dl className="list"><div><dt>БИН</dt><dd>{company.bin}</dd></div><div><dt>Что поставляет</dt><dd>{company.categories.join(", ")}</dd></div></dl>
+          <dl className="list"><div><dt>БИН</dt><dd>{company.bin}</dd></div><div><dt>Категории</dt><dd>{company.categories.join(", ")}</dd></div></dl>
         </section>
         <section className="card stack">
-          <h2>Справка о налоговом долге</h2>
+          <h2>Справка об отсутствии налоговой задолженности</h2>
           {company.certificateAt ? <p><a href={`/certificate/${company.id}`}>{company.certificateName}</a>, загружена {dateTime(company.certificateAt)}</p>
-            : <p className="warn">Справки нет. Подавать предложения можно, но заказчик увидит предупреждение.</p>}
+            : <p className="warn">Справка не загружена. Заказчик увидит отметку «Нет справки».</p>}
           <CertificateForm key={company.certificateAt} action={certificateAction} has={Boolean(company.certificateAt)} />
         </section>
       </div>

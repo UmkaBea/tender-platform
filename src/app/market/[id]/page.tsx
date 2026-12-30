@@ -30,7 +30,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <section className="card stack">
             <h2>Вопросы и ответы</h2>
             {questions.length ? <ul className="qa">{questions.map((q) => <li key={q.id}><strong className="pre">{q.text}</strong><p className={q.answer === null ? "muted" : "pre"}>{q.answer ?? "Ответа пока нет"}</p></li>)}</ul> : <p>Вопросов нет</p>}
-            {stage === "open" && <TextForm action={askAction.bind(null, id)} open="Задать вопрос" label="Вопрос увидят все, ваше имя скрыто" submit="Отправить вопрос" />}
+            {stage === "open" && <TextForm action={askAction.bind(null, id)} open="Задать вопрос" label="Вопрос (название вашей компании не показывается)" submit="Отправить вопрос" />}
           </section>
         </div>
         {stage === "open" ? (

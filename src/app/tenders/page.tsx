@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <Shell user={user} path="/tenders" action={<Link className="btn main" href="/tenders/new">Объявить тендер</Link>}>
       <section className="hero">
-        <h1>{waiting.length ? "Пора выбрать победителя" : "Тендеры"}</h1>
+        <h1>{waiting.length ? "Ждут решения" : "Тендеры"}</h1>
         {waiting.length ? (
           <div className="row" style={{ marginTop: 18, gap: 16 }}>
             {waiting.slice(0, 3).map((t) => (
@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               </div>
             ))}
           </div>
-        ) : <p style={{ marginTop: 10 }}>Сейчас решений от вас никто не ждёт</p>}
+        ) : null}
       </section>
       <div className="between">
         <nav className="row" aria-label="Этап">
@@ -71,7 +71,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           </table>
         </div>
       ) : (
-        <div className="card between"><strong>Ничего не нашлось</strong><Link className="btn" href="/tenders">Показать все</Link></div>
+        <div className="card between"><strong>Ничего не найдено</strong><Link className="btn" href="/tenders">Показать все</Link></div>
       )}
     </Shell>
   );

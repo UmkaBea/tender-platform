@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (stage === "done") redirect(`/tenders/${id}/protocol`);
   const mine = tender.ownerId === user.id;
 
-  const cancel = mine && <TextForm action={cancelAction.bind(null, id)} open="Отменить тендер" label="Почему отменяете" submit="Отменить тендер" />;
+  const cancel = mine && <TextForm action={cancelAction.bind(null, id)} open="Отменить тендер" label="Причина отмены" submit="Отменить тендер" />;
   const info = (
     <div className="stack">
       <Conditions tender={tender} />
@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <li key={q.id}>
                 <strong className="pre">{q.text}</strong>
                 {q.answer !== null ? <p className="pre">{q.answer}</p> : stage === "open"
-                  ? <TextForm action={answerAction.bind(null, q.id)} open="Ответить" label="Ответ увидят все поставщики" submit="Отправить ответ" />
+                  ? <TextForm action={answerAction.bind(null, q.id)} open="Ответить" label="Ответ (виден всем поставщикам)" submit="Отправить ответ" />
                   : <p className="muted">Без ответа</p>}
               </li>
             ))}
@@ -60,7 +60,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <aside className="card stack">
             <RefreshAt ms={tender.deadline - now} />
             <h2>{tender.bidCount ? bidsText(tender.bidCount) : "Предложений пока нет"}</h2>
-            <p className="note">Цены и условия откроются {dateTime(tender.deadline, now)}</p>
+            <p className="note">Цены будут доступны после {dateTime(tender.deadline, now)}</p>
             {cancel}
           </aside>
         </div>
