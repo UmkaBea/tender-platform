@@ -63,7 +63,7 @@ export function transaction<T>(db: DB, work: () => T): T {
   }
 }
 
-export const dbPath = () => resolve(process.env.DATABASE_PATH ?? "data/tender.db");
+export const dbPath = () => resolve(/* turbopackIgnore: true */ process.env.DATABASE_PATH ?? "data/tender.db");
 
 const globals = globalThis as unknown as { tenderDb?: DB };
 
