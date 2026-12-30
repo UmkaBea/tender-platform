@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  // для своего сервера собираем самодостаточную папку, см. deploy/build.sh
+  output: process.env.STANDALONE ? "standalone" : undefined,
   poweredByHeader: false,
   devIndicators: false,
   experimental: { serverActions: { bodySizeLimit: "6mb" } },

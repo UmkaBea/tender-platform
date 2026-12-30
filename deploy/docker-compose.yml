@@ -1,0 +1,20 @@
+# Код только для чтения, база в ./data. Наружу порт не открыт, HTTPS даёт веб-прокси сервера.
+services:
+  tender:
+    image: node:22-slim
+    working_dir: /app
+    command: node server.js
+    user: "1000:1000"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      DATABASE_PATH: /data/tender.db
+      NODE_OPTIONS: --max-old-space-size=200
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+    ports:
+      - "127.0.0.1:3100:3000"
+    mem_limit: 300m
+    restart: unless-stopped
